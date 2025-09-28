@@ -1,0 +1,236 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.7">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="en"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="UTF-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;Mood‑Based Playlist Generator • AI Version&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* ===== Base ===== */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>:root{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>--bg1:#0f1226; --bg2:#1a1f3b; --card:#1f2547; --accent:#8a7dff; --accent2:#4dd0e1; --text:#eaf0ff;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>*{box-sizing:border-box}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body{margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif; color:var(--text);</p>
+<p class="p1"><span class="Apple-converted-space">         </span>background: radial-gradient(1200px 800px at 80% -10%, #3d2aa6 0%, transparent 60%),</p>
+<p class="p1"><span class="Apple-converted-space">                     </span>radial-gradient(900px 600px at -10% 110%, #1a7bbf 0%, transparent 60%),</p>
+<p class="p1"><span class="Apple-converted-space">                     </span>linear-gradient(160deg,var(--bg1),var(--bg2));</p>
+<p class="p1"><span class="Apple-converted-space">         </span>min-height:100vh;}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>header{padding:48px 20px 20px; text-align:center}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>header h1{margin:0 0 6px; font-size:clamp(1.4rem,2.5vw,2.2rem)}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>header p{margin:0; opacity:.9}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.app{max-width:980px; margin:24px auto; padding:0 16px 40px;}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.card{background:color-mix(in oklab, var(--card) 92%, #0000 8%); border:1px solid rgba(255,255,255,.08);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>border-radius:18px; box-shadow:0 20px 60px rgba(0,0,0,.35);}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* ===== Input Area ===== */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.input-wrap{display:grid; gap:14px; padding:18px;}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.prompt{width:100%; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>color:var(--text); padding:14px 16px; border-radius:14px; resize:vertical; min-height:84px}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.controls{display:flex; gap:12px; flex-wrap:wrap; align-items:center}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.pill{padding:8px 12px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>border-radius:999px; cursor:pointer; transition:.2s transform}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.pill:hover{transform:translateY(-2px)}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn{appearance:none; border:0; border-radius:12px; padding:12px 16px; cursor:pointer; font-weight:600;</p>
+<p class="p1"><span class="Apple-converted-space">         </span>background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#0b0e1b; box-shadow:0 10px 30px rgba(77,208,225,.35)}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.btn:active{transform:translateY(1px)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>/* ===== Results ===== */</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.results{display:grid; gap:16px; padding:18px}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.mood-chip{display:inline-flex; align-items:center; gap:8px; font-weight:700; padding:8px 12px;</p>
+<p class="p1"><span class="Apple-converted-space">               </span>border-radius:999px; background:rgba(77,208,225,.18); border:1px solid rgba(77,208,225,.35)}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>progress{width:220px; height:10px}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.song{padding:14px; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>transition:.2s transform, .2s background}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.song:hover{transform:translateY(-3px); background:rgba(255,255,255,.12)}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.song h4{margin:2px 0 6px; font-size:1rem}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.song a{color:#bfe9ff; text-decoration:none; font-weight:600}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>footer{opacity:.8; text-align:center; padding:24px}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;header&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h1&gt;🎵 Mood‑Based Playlist Generator&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div class="app"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;section class="card input-wrap"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;label for="prompt"&gt;&lt;strong&gt;Tell us how you feel&lt;/strong&gt; (e.g., “I’m super excited for the trip! 😄”)&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;textarea id="prompt" class="prompt" placeholder="Type a sentence about your current mood…"&gt;&lt;/textarea&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="controls"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="pill" data-quick="happy"&gt;😊 Happy&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="pill" data-quick="sad"&gt;😢 Sad&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="pill" data-quick="relaxed"&gt;😌 Relaxed&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="pill" data-quick="angry"&gt;😡 Angry&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button class="pill" data-quick="excited"&gt;🤩 Excited&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div style="flex:1"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button id="go" class="btn"&gt;Detect Mood &amp; Generate Playlist&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;section class="card results" id="results" hidden&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="moodRow"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="grid" id="songs"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/section&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;footer&gt;©️ 2025 • Built for CBSE Class 12 AI Project&lt;/footer&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>// ===== Tiny in‑browser sentiment + emotion classifier =====</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const LEXICON = {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// positives</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"happy":3, "joy":3, "joyful":3, "excited":3, "amazing":3, "great":2, "good":2, "love":3, "lovely":3,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"awesome":3, "blessed":2, "delighted":3, "grateful":2, "cheerful":2, "smile":2, "smiling":2,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// negatives (sad/angry depending on intensity words)</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"sad":-3, "down":-2, "lonely":-3, "depressed":-4, "upset":-2, "cry":-3, "cried":-3, "tears":-3,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"angry":-4, "furious":-5, "mad":-3, "annoyed":-2, "frustrated":-3, "hate":-4, "terrible":-3, "awful":-3,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// relaxed</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"calm":2, "relaxed":3, "peaceful":3, "chill":2, "soothing":2, "serene":3, "breathe":2, "meditate":2,</p>
+<p class="p1"><span class="Apple-converted-space">      </span>// stress markers</p>
+<p class="p1"><span class="Apple-converted-space">      </span>"stress":-2, "tired":-2, "exhausted":-3, "anxious":-3,<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const EMOJI = {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>happy:["😀","😃","😄","😁","🙂","😊","😺"],</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sad:["😢","😭","😞","☹️","🙁"],</p>
+<p class="p1"><span class="Apple-converted-space">      </span>angry:["😠","😡","🤬"],</p>
+<p class="p1"><span class="Apple-converted-space">      </span>relaxed:["😌","🧘","🌿","🌅"],</p>
+<p class="p1"><span class="Apple-converted-space">      </span>excited:["🤩","🎉","🔥","✨"]</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const PLAYLISTS = {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>happy:[</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Happy - Pharrell Williams", u:"https://youtu.be/ZbZSe6N_BXs"},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Good Life - OneRepublic", u:"https://youtu.be/jZhQOvvV45w"},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"On Top of the World - Imagine Dragons", u:"https://youtu.be/w5tWYmIOWGk"}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>],</p>
+<p class="p1"><span class="Apple-converted-space">      </span>sad:[</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Someone Like You - Adele", u:"https://youtu.be/hLQl3WQQoQ0"},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Fix You - Coldplay", u:"https://youtu.be/k4V3Mo61fJM"},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Let Her Go - Passenger", u:"https://youtu.be/RBumgq5yVrA"}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>],</p>
+<p class="p1"><span class="Apple-converted-space">      </span>relaxed:[</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Weightless - Marconi Union", u:"https://youtu.be/UfcAVejslrU"},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Sunset Lover - Petit Biscuit", u:"https://youtu.be/4D8ezay-2Do"},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Ocean Eyes (Piano) - Billie Eilish", u:"https://youtu.be/hJD8L0mJ4eQ"}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>],</p>
+<p class="p1"><span class="Apple-converted-space">      </span>angry:[</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Numb - Linkin Park", u:"https://youtu.be/kXYiU_JCYtU"},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Believer - Imagine Dragons", u:"https://youtu.be/7wtfhZwyrcc"},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Stronger - Kanye West", u:"https://youtu.be/PsO6ZnUZI0g"}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>],</p>
+<p class="p1"><span class="Apple-converted-space">      </span>excited:[</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Levitating - Dua Lipa", u:"https://youtu.be/TUVcZfQe-Kw"},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Uptown Funk - Mark Ronson ft. Bruno Mars", u:"https://youtu.be/OPf0YbXqDm0"},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Can’t Stop The Feeling! - Justin Timberlake", u:"https://youtu.be/ru0K8uYEZWw"},</p>
+<p class="p1"><span class="Apple-converted-space">        </span>{t:"Roar - Katy Perry", u:"https://youtu.be/CevxZvSJLk8?si=N4aEf61c2TUwr8Fw"}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">     </span>]</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function tokenize(s){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return (s||"").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function emojiHits(s){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const hits={happy:0,sad:0,angry:0,relaxed:0,excited:0};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>for(const k of Object.keys(EMOJI)){</p>
+<p class="p1"><span class="Apple-converted-space">        </span>for(const e of EMOJI[k]) if(s.includes(e)) hits[k]++;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return hits;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function score(tokens){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return tokens.reduce((sum,w)=&gt; sum + (LEXICON[w]||0), 0);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function classify(text){</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const tokens = tokenize(text);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const s = score(tokens); <span class="Apple-converted-space">          </span>// sentiment score</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const hits = emojiHits(text);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// keyword presence for strong classes</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const has = (w)=&gt; tokens.includes(w);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const strongAnger = ["angry","furious","mad","hate"].some(has);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const strongRelax = ["relaxed","calm","serene","peaceful"].some(has);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const strongExcited = ["excited","awesome","amazing"].some(has);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// combine signal</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const emojiBoost = Object.entries(hits).reduce((a,[k,v])=&gt; (v&gt; (a.v||0)? {k,v}:a), {}).k || null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>let mood;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(strongAnger || s &lt;= -4 || emojiBoost==="angry") mood = "angry";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>else if(s &lt;= -2 || has("sad") || emojiBoost==="sad") mood = "sad";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>else if(strongExcited || s &gt;= 4 || emojiBoost==="excited") mood = "excited";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>else if(strongRelax || (s &gt; -2 &amp;&amp; s &lt; 2) || emojiBoost==="relaxed") mood = "relaxed";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>else mood = "happy"; // default positive tilt</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// confidence from normalized magnitude + emoji evidence</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const mag = Math.min(Math.abs(s)/6, 1);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const emojiMag = (emojiBoost? .4: 0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const confidence = Math.round(100 * Math.min(mag + emojiMag, 1));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return {mood, confidence, score:s, tokens};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>// ===== UI wiring =====</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const promptEl = document.getElementById('prompt');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const goEl = document.getElementById('go');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const resultsEl = document.getElementById('results');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const moodRow = document.getElementById('moodRow');</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const songsEl = document.getElementById('songs');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>document.querySelectorAll('.pill').forEach(b=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>b.addEventListener('click',()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const m = b.dataset.quick;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>promptEl.value = {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>happy:"I feel so happy and grateful today! 😊",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>sad:"Feeling a bit down and lonely... 😢",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>relaxed:"Breathing easy and staying calm. 😌",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>angry:"I am really frustrated and angry right now! 😡",</p>
+<p class="p1"><span class="Apple-converted-space">          </span>excited:"Super excited for the big day! 🤩"</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}[m];</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>goEl.addEventListener('click', ()=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const text = promptEl.value.trim();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if(!text){ alert('Please type how you feel first.'); return; }</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const {mood, confidence, score} = classify(text);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// header row</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const emoji = {happy:"😊", sad:"😢", angry:"😡", relaxed:"😌", excited:"🤩"}[mood] || "🎵";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>resultsEl.hidden = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>moodRow.innerHTML = `</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="mood-chip"&gt;${emoji} Detected Mood: &lt;span style="text-transform:capitalize"&gt;${mood}&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div&gt;Confidence: &lt;strong&gt;${confidence}%&lt;/strong&gt; &amp;nbsp; &lt;small&gt;(sentiment score: ${score})&lt;/small&gt; &lt;br&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;progress max="100" value="${confidence}"&gt;&lt;/progress&gt;&lt;/div&gt;`;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>// songs</p>
+<p class="p1"><span class="Apple-converted-space">      </span>songsEl.innerHTML = '';</p>
+<p class="p1"><span class="Apple-converted-space">      </span>(PLAYLISTS[mood]||[]).forEach(({t,u})=&gt;{</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const card = document.createElement('div');</p>
+<p class="p1"><span class="Apple-converted-space">        </span>card.className='song';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>card.innerHTML = ⁠ &lt;h4&gt;${t}&lt;/h4&gt;&lt;a href="${u}" target="_blank" rel="noopener"&gt;▶️ Listen&lt;/a&gt; ⁠;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>songsEl.appendChild(card);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
