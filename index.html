@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mood‑Based Playlist Generator • AI Version</title>
+  <style>
+    /* ===== Base ===== */
+    :root{
+      --bg1:#0f1226; --bg2:#1a1f3b; --card:#1f2547; --accent:#8a7dff; --accent2:#4dd0e1; --text:#eaf0ff;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif; color:var(--text);
+         background: radial-gradient(1200px 800px at 80% -10%, #3d2aa6 0%, transparent 60%),
+                     radial-gradient(900px 600px at -10% 110%, #1a7bbf 0%, transparent 60%),
+                     linear-gradient(160deg,var(--bg1),var(--bg2));
+         min-height:100vh;}
+    header{padding:48px 20px 20px; text-align:center}
+    header h1{margin:0 0 6px; font-size:clamp(1.4rem,2.5vw,2.2rem)}
+    header p{margin:0; opacity:.9}
+
+    .app{max-width:980px; margin:24px auto; padding:0 16px 40px;}
+    .card{background:color-mix(in oklab, var(--card) 92%, #0000 8%); border:1px solid rgba(255,255,255,.08);
+          border-radius:18px; box-shadow:0 20px 60px rgba(0,0,0,.35);}
+
+    /* ===== Input Area ===== */
+    .input-wrap{display:grid; gap:14px; padding:18px;}
+    .prompt{width:100%; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.06);
+            color:var(--text); padding:14px 16px; border-radius:14px; resize:vertical; min-height:84px}
+    .controls{display:flex; gap:12px; flex-wrap:wrap; align-items:center}
+    .pill{padding:8px 12px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12);
+          border-radius:999px; cursor:pointer; transition:.2s transform}
+    .pill:hover{transform:translateY(-2px)}
+    .btn{appearance:none; border:0; border-radius:12px; padding:12px 16px; cursor:pointer; font-weight:600;
+         background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#0b0e1b; box-shadow:0 10px 30px rgba(77,208,225,.35)}
+    .btn:active{transform:translateY(1px)}
+
+    /* ===== Results ===== */
+    .results{display:grid; gap:16px; padding:18px}
+    .mood-chip{display:inline-flex; align-items:center; gap:8px; font-weight:700; padding:8px 12px;
+               border-radius:999px; background:rgba(77,208,225,.18); border:1px solid rgba(77,208,225,.35)}
+    progress{width:220px; height:10px}
+
+    .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px}
+    .song{padding:14px; border-radius:14px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10);
+          transition:.2s transform, .2s background}
+    .song:hover{transform:translateY(-3px); background:rgba(255,255,255,.12)}
+    .song h4{margin:2px 0 6px; font-size:1rem}
+    .song a{color:#bfe9ff; text-decoration:none; font-weight:600}
+
+    footer{opacity:.8; text-align:center; padding:24px}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🎵 Mood‑Based Playlist Generator</h1>
+      </header>
+
+  <div class="app">
+    <section class="card input-wrap">
+      <label for="prompt"><strong>Tell us how you feel</strong> (e.g., “I’m super excited for the trip! 😄”)</label>
+      <textarea id="prompt" class="prompt" placeholder="Type a sentence about your current mood…"></textarea>
+      <div class="controls">
+        <button class="pill" data-quick="happy">😊 Happy</button>
+        <button class="pill" data-quick="sad">😢 Sad</button>
+        <button class="pill" data-quick="relaxed">😌 Relaxed</button>
+        <button class="pill" data-quick="angry">😡 Angry</button>
+        <button class="pill" data-quick="excited">🤩 Excited</button>
+        <div style="flex:1"></div>
+        <button id="go" class="btn">Detect Mood & Generate Playlist</button>
+      </div>
+    </section>
+
+    <section class="card results" id="results" hidden>
+      <div id="moodRow"></div>
+      <div class="grid" id="songs"></div>
+    </section>
+  </div>
+
+  <footer>©️ 2025 • Built for CBSE Class 12 AI Project</footer>
+
+  <script>
+    // ===== Tiny in‑browser sentiment + emotion classifier =====
+    const LEXICON = {
+      // positives
+      "happy":3, "joy":3, "joyful":3, "excited":3, "amazing":3, "great":2, "good":2, "love":3, "lovely":3,
+      "awesome":3, "blessed":2, "delighted":3, "grateful":2, "cheerful":2, "smile":2, "smiling":2,
+      // negatives (sad/angry depending on intensity words)
+      "sad":-3, "down":-2, "lonely":-3, "depressed":-4, "upset":-2, "cry":-3, "cried":-3, "tears":-3,
+      "angry":-4, "furious":-5, "mad":-3, "annoyed":-2, "frustrated":-3, "hate":-4, "terrible":-3, "awful":-3,
+      // relaxed
+      "calm":2, "relaxed":3, "peaceful":3, "chill":2, "soothing":2, "serene":3, "breathe":2, "meditate":2,
+      // stress markers
+      "stress":-2, "tired":-2, "exhausted":-3, "anxious":-3, 
+    };
+
+    const EMOJI = {
+      happy:["😀","😃","😄","😁","🙂","😊","😺"],
+      sad:["😢","😭","😞","☹️","🙁"],
+      angry:["😠","😡","🤬"],
+      relaxed:["😌","🧘","🌿","🌅"],
+      excited:["🤩","🎉","🔥","✨"]
+    };
+
+    const PLAYLISTS = {
+      happy:[
+        {t:"Happy - Pharrell Williams", u:"https://youtu.be/ZbZSe6N_BXs"},
+        {t:"Good Life - OneRepublic", u:"https://youtu.be/jZhQOvvV45w"},
+        {t:"On Top of the World - Imagine Dragons", u:"https://youtu.be/w5tWYmIOWGk"}
+      ],
+      sad:[
+        {t:"Someone Like You - Adele", u:"https://youtu.be/hLQl3WQQoQ0"},
+        {t:"Fix You - Coldplay", u:"https://youtu.be/k4V3Mo61fJM"},
+        {t:"Let Her Go - Passenger", u:"https://youtu.be/RBumgq5yVrA"}
+      ],
+      relaxed:[
+        {t:"Weightless - Marconi Union", u:"https://youtu.be/UfcAVejslrU"},
+        {t:"Sunset Lover - Petit Biscuit", u:"https://youtu.be/4D8ezay-2Do"},
+        {t:"Ocean Eyes (Piano) - Billie Eilish", u:"https://youtu.be/hJD8L0mJ4eQ"}
+      ],
+      angry:[
+        {t:"Numb - Linkin Park", u:"https://youtu.be/kXYiU_JCYtU"},
+        {t:"Believer - Imagine Dragons", u:"https://youtu.be/7wtfhZwyrcc"},
+        {t:"Stronger - Kanye West", u:"https://youtu.be/PsO6ZnUZI0g"}
+      ],
+      excited:[
+        {t:"Levitating - Dua Lipa", u:"https://youtu.be/TUVcZfQe-Kw"},
+        {t:"Uptown Funk - Mark Ronson ft. Bruno Mars", u:"https://youtu.be/OPf0YbXqDm0"},
+        {t:"Can’t Stop The Feeling! - Justin Timberlake", u:"https://youtu.be/ru0K8uYEZWw"}
+      ]
+    };
+
+    function tokenize(s){
+      return (s||"").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean);
+    }
+    function emojiHits(s){
+      const hits={happy:0,sad:0,angry:0,relaxed:0,excited:0};
+      for(const k of Object.keys(EMOJI)){
+        for(const e of EMOJI[k]) if(s.includes(e)) hits[k]++;
+      }
+      return hits;
+    }
+    function score(tokens){
+      return tokens.reduce((sum,w)=> sum + (LEXICON[w]||0), 0);
+    }
+    function classify(text){
+      const tokens = tokenize(text);
+      const s = score(tokens);           // sentiment score
+      const hits = emojiHits(text);
+
+      // keyword presence for strong classes
+      const has = (w)=> tokens.includes(w);
+      const strongAnger = ["angry","furious","mad","hate"].some(has);
+      const strongRelax = ["relaxed","calm","serene","peaceful"].some(has);
+      const strongExcited = ["excited","awesome","amazing"].some(has);
+
+      // combine signal
+      const emojiBoost = Object.entries(hits).reduce((a,[k,v])=> (v> (a.v||0)? {k,v}:a), {}).k || null;
+
+      let mood;
+      if(strongAnger || s <= -4 || emojiBoost==="angry") mood = "angry";
+      else if(s <= -2 || has("sad") || emojiBoost==="sad") mood = "sad";
+      else if(strongExcited || s >= 4 || emojiBoost==="excited") mood = "excited";
+      else if(strongRelax || (s > -2 && s < 2) || emojiBoost==="relaxed") mood = "relaxed";
+      else mood = "happy"; // default positive tilt
+
+      // confidence from normalized magnitude + emoji evidence
+      const mag = Math.min(Math.abs(s)/6, 1);
+      const emojiMag = (emojiBoost? .4: 0);
+      const confidence = Math.round(100 * Math.min(mag + emojiMag, 1));
+      return {mood, confidence, score:s, tokens};
+    }
+
+    // ===== UI wiring =====
+    const promptEl = document.getElementById('prompt');
+    const goEl = document.getElementById('go');
+    const resultsEl = document.getElementById('results');
+    const moodRow = document.getElementById('moodRow');
+    const songsEl = document.getElementById('songs');
+
+    document.querySelectorAll('.pill').forEach(b=>{
+      b.addEventListener('click',()=>{
+        const m = b.dataset.quick;
+        promptEl.value = {
+          happy:"I feel so happy and grateful today! 😊",
+          sad:"Feeling a bit down and lonely... 😢",
+          relaxed:"Breathing easy and staying calm. 😌",
+          angry:"I am really frustrated and angry right now! 😡",
+          excited:"Super excited for the big day! 🤩"
+        }[m];
+      });
+    });
+
+    goEl.addEventListener('click', ()=>{
+      const text = promptEl.value.trim();
+      if(!text){ alert('Please type how you feel first.'); return; }
+      const {mood, confidence, score} = classify(text);
+
+      // header row
+      const emoji = {happy:"😊", sad:"😢", angry:"😡", relaxed:"😌", excited:"🤩"}[mood] || "🎵";
+      resultsEl.hidden = false;
+      moodRow.innerHTML = `
+        <div class="mood-chip">${emoji} Detected Mood: <span style="text-transform:capitalize">${mood}</span></div>
+        <div>Confidence: <strong>${confidence}%</strong> &nbsp; <small>(sentiment score: ${score})</small> <br>
+        <progress max="100" value="${confidence}"></progress></div>`;
+
+      // songs
+      songsEl.innerHTML = '';
+      (PLAYLISTS[mood]||[]).forEach(({t,u})=>{
+        const card = document.createElement('div');
+        card.className='song';
+        card.innerHTML = ⁠ <h4>${t}</h4><a href="${u}" target="_blank" rel="noopener">▶️ Listen</a> ⁠;
+        songsEl.appendChild(card);
+      });
+    });
+  </script>
+</body>
+</html>
